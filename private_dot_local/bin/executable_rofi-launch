@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+if [[ "$1" != \?* ]]; then
+    exec "$@"
+fi
+
+query="$*"
+query=$(jq -rn --arg q "${query:1}" '$q|@uri')
+url="https://www.google.com/search?q=$query"
+
+private_ids() {
+    swaymsg -t get_tree | jq -r '
+        def private:
+            select(
+                (.app_id // "" | test("firefox"; "i")) and
+                (.name // "" | test("Private Browsing"; "i"))
+            );
+
+        if $workspace == "2" then
+            .. | objects |
+            select(.type == "workspace" and .num == 2)
+        else
+            .
+        end |
+        .. | objects | private | .id
+    ' --arg workspace "${1:-all}"
+}
+
+id=$(private_ids 2 | head -n1)
+
+if [[ -n "$id" ]]; then
+    swaymsg "[con_id=$id] focus" >/dev/null
+    wtype -M ctrl -k t -m ctrl
+else
+    before=$(private_ids)
+
+    firefox -P default-release --private-window &
+
+    for ((i=0; i<100; i++)); do
+        id=$(comm -13 \
+            <(echo "$before" | sort -u) \
+            <(private_ids | sort -u) | head -n1)
+
+        [[ -n "$id" ]] && break
+        sleep 0.1
+    done
+
+    [[ -z "$id" ]] && exit 1
+
+    swaymsg "[con_id=$id] move container to workspace number 2" >/dev/null
+    swaymsg "[con_id=$id] focus" >/dev/null
+fi
+
+wtype -M ctrl -k l -m ctrl
+wtype "$url"
+wtype -k Return

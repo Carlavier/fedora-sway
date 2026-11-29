@@ -61,6 +61,7 @@ sudo dnf install -y \
     timg \
     ibus \
     python3-i3ipc \
+    wtype \
     wf-recorder
 
 pipx install autotiling
