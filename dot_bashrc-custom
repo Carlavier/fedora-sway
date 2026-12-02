@@ -90,12 +90,4 @@ screenoff() {
     swaymsg -s "$sock" 'output * power off'
 }
 
-warp-cli() {
-    if [[ "$1" == "connect" ]] && ! systemctl is-active --quiet warp-svc; then
-        sudo systemctl start warp-svc || return 1
-    fi
-
-    command warp-cli "$@"
-}
-
 stty -ixon

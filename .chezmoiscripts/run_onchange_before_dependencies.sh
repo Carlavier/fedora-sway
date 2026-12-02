@@ -46,8 +46,6 @@ sudo dnf install -y \
     wget \
     git \
     fd-find \
-    nodejs \
-    npm \
     ripgrep \
     python3-pip \
     pipx \
@@ -63,6 +61,14 @@ sudo dnf install -y \
     python3-i3ipc \
     wtype \
     wf-recorder
+
+if ! command -v node >/dev/null 2>&1; then
+    sudo dnf install -y nodejs
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+    sudo dnf install -y npm
+fi
 
 pipx install autotiling
 
