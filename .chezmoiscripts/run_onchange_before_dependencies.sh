@@ -44,6 +44,7 @@ sudo dnf install -y \
     gstreamer1-plugins-ugly \
     curl \
     wget \
+    unzip \
     git \
     fd-find \
     ripgrep \
