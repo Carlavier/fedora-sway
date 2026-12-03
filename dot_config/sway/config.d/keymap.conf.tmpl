@@ -19,10 +19,10 @@ bindsym $mod+Down focus down
 bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
-bindsym $mod+Shift+Left exec --no-startup-id python3 ~/.config/sway/portrait_manager.py --move-left
-bindsym $mod+Shift+Down move down
-bindsym $mod+Shift+Up move up
-bindsym $mod+Shift+Right move right
+bindsym $mod+Shift+Left mark --add _swap, focus left, swap container with mark _swap; [con_mark="_swap"] focus, unmark _swap
+bindsym $mod+Shift+Right mark --add _swap, focus right, swap container with mark _swap; [con_mark="_swap"] focus, unmark _swap
+bindsym $mod+Shift+Up mark --add _swap, focus up, swap container with mark _swap; [con_mark="_swap"] focus, unmark _swap
+bindsym $mod+Shift+Down mark --add _swap, focus down, swap container with mark _swap; [con_mark="_swap"] focus, unmark _swap
 
 bindsym $mod+1 workspace number 1
 bindsym $mod+2 workspace number 2
