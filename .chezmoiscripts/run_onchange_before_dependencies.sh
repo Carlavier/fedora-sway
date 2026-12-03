@@ -60,7 +60,6 @@ sudo dnf install -y \
     timg \
     ibus \
     python3-i3ipc \
-    wtype \
     wf-recorder
 
 if ! command -v node >/dev/null 2>&1; then
