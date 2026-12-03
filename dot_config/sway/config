@@ -40,7 +40,7 @@ exec_always pkill -9 swayidle
 
 exec fcitx5 -d --replace --disable=notificationitem
 
-set $menu rofi -show combi -combi-modes drun#run -modes combi -combi-display-format "<span foreground='#777777'><i>{mode}</i></span>  {text}" -theme ~/.config/rofi/dark_flat.rasi
+set $menu rofi -show combi -combi-modes drun#run -modes combi -combi-display-format "<span foreground='#777777'><i>{mode}</i></span>  {text}" -theme ~/.config/rofi/dark_flat.rasi -run-command "rofi-launch {cmd}"
 
 exec workspace 1
 
