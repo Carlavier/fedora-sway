@@ -6,9 +6,11 @@ primary=$(jq -r '.[] | select(.name == "{{ .primaryMonitor }}") | .power' <<< "$
 secondary=$(jq -r '.[] | select(.name == "{{ .secondaryMonitor }}") | .power' <<< "$outputs")
 
 if [[ "$primary" != "true" ]]; then
-    swaymsg 'output {{ .primaryMonitor }} enable, output {{ .primaryMonitor }} power on'
+    swaymsg 'output {{ .primaryMonitor }} enable; output {{ .primaryMonitor }} power on'
+
 elif [[ "$secondary" != "true" ]]; then
-    swaymsg 'output {{ .secondaryMonitor }} enable, output {{ .secondaryMonitor }} power on'
+    swaymsg 'output {{ .primaryMonitor }} pos 0 760; output {{ .secondaryMonitor }} enable; output {{ .secondaryMonitor }} pos 1920 0; output {{ .secondaryMonitor }} power on'
+
 else
-    swaymsg 'output {{ .secondaryMonitor }} power off'
+    swaymsg 'output {{ .secondaryMonitor }} disable; output {{ .primaryMonitor }} pos 0 0'
 fi
