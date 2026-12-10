@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+# Config: {{ include "dot_config/private_fcitx5/private_config" | sha256sum }}
+# Profile: {{ include "dot_config/private_fcitx5/private_profile" | sha256sum }}
+
+if command -v fcitx5 >/dev/null 2>&1; then
+    fcitx5 --replace -d --disable=notificationitem >/dev/null 2>&1
+fi
