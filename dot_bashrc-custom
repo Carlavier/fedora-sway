@@ -86,10 +86,16 @@ _cbg_completion() {
 
 complete -F _cbg_completion cbg
 
+screencheck() {
+    swaymsg -s "/run/user/$(id -u)/sway-current.sock" -t get_outputs | jq -r '.[] | "\(.name): \(if .power then "ON" else "OFF" end)"'
+}
+
 screenoff() {
-    local sock
-    sock=$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' -print -quit)
-    [[ -n "$sock" ]] || { echo "Sway is not running"; return 1; }
+    local sock="/run/user/$(id -u)/sway-current.sock"
+    [[ -S "$sock" ]] || {
+        echo "Sway IPC socket not found"
+        return 1
+    }
     swaymsg -s "$sock" 'output * power off'
 }
 
