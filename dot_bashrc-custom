@@ -11,19 +11,24 @@ if [ -n "$SSH_CONNECTION" ] && [ -z "$TMUX" ] && command -v tmux &>/dev/null; th
 	SESSION_NAME="ssh-${CLIENT_IP//[\.:]/-}"
 	exec tmux new-session -A -s "$SESSION_NAME"
 elif [ -n "$ALACRITTY_WINDOW_ID" ] && [ -z "$TMUX" ] && command -v tmux &>/dev/null; then
-	tmux new-session -A -s main
+    exec tmux new-session -A -s main
 fi
 
 eval "$(zoxide init bash --cmd cd)"
 
+unset HISTCONTROL
+export HISTSIZE=10000
+export HISTFILESIZE=20000
+shopt -s histappend
+
 if command -v thebleep >/dev/null 2>&1; then
-    unset HISTCONTROL
     eval "$(thebleep --alias-loader fuck)"
 fi
 
-cbg() {
-    sudo -v
+export HISTSIZE=10000
+export HISTFILESIZE=20000
 
+cbg() {
     local base="$HOME/.wallpaper"
     local name="$1"
 
@@ -46,6 +51,7 @@ cbg() {
         return 1
     fi
 
+    sudo -v || return 1
     rm -rf "$base/using" >/dev/null 2>&1
     mkdir -p "$base/using" >/dev/null 2>&1 || return 1
     cp -a "$base/$name/." "$base/using/" >/dev/null 2>&1 || return 1
@@ -92,13 +98,8 @@ screencheck() {
 }
 
 screenoff() {
-    local sock="/run/user/$(id -u)/sway-current.sock"
-    [[ -S "$sock" ]] || {
-        echo "Sway IPC socket not found"
-        return 1
-    }
     swaymsg -s "$sock" 'output * power off'
 }
 
-export SWAYSOCK="$XDG_RUNTIME_DIR/sway-current.sock"
+export SWAYSOCK="/run/user/$(id -u)/sway-current.sock"
 stty -ixon
