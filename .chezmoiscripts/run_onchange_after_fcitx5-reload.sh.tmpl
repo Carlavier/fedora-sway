@@ -1,0 +1,48 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+# Config: {{ include "dot_config/private_fcitx5/private_config" | sha256sum }}
+# Profile: {{ include "dot_config/private_fcitx5/private_profile" | sha256sum }}
+
+SCRIPT_NAME="run_onchange_after_fcitx5-reload.sh"
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/chezmoi-scripts"
+LOG_FILE="$LOG_DIR/${SCRIPT_NAME%.sh}.log"
+CONFIG_SRC="{{ .chezmoi.sourceDir }}/dot_config/private_fcitx5/private_config"
+PROFILE_SRC="{{ .chezmoi.sourceDir }}/dot_config/private_fcitx5/private_profile"
+CONFIG_DST="$HOME/.config/fcitx5/config"
+PROFILE_DST="$HOME/.config/fcitx5/profile"
+
+mkdir -p "$LOG_DIR"
+exec > >(tee "$LOG_FILE") 2>&1
+
+on_error() {
+    local exit_code=$?
+    echo ""
+    echo "=== RESULT: ERROR ($SCRIPT_NAME) ==="
+    echo "exit code: $exit_code"
+    echo "line: $1"
+    echo "command: $BASH_COMMAND"
+    echo "log: $LOG_FILE"
+    exit "$exit_code"
+}
+trap 'on_error $LINENO' ERR
+
+echo "=== $(date '+%F %T') START $SCRIPT_NAME ==="
+
+if ! command -v fcitx5 >/dev/null 2>&1; then
+    echo "fcitx5 not found; skipping reload."
+    echo "=== $(date '+%F %T') RESULT: SUCCESS ($SCRIPT_NAME) ==="
+    exit 0
+fi
+
+mkdir -p "$(dirname "$CONFIG_DST")"
+
+pkill -KILL -u "$(id -u)" -x fcitx5 || true
+
+install -m 600 "$CONFIG_SRC" "$CONFIG_DST"
+install -m 600 "$PROFILE_SRC" "$PROFILE_DST"
+
+fcitx5 --replace -d --disable=notificationitem \
+    >/dev/null 2>&1
+
+echo "=== $(date '+%F %T') RESULT: SUCCESS ($SCRIPT_NAME) ==="
