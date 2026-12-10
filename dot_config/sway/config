@@ -45,3 +45,7 @@ set $menu rofi -show combi -combi-modes drun#run -modes combi -combi-display-for
 exec workspace 1
 
 focus_wrapping no
+
+exec_always sh -c 'tmux set-environment -g SWAYSOCK "$SWAYSOCK"; tmux list-sessions -F "#{session_id}" | while read -r session; do tmux set-environment -t "$session" SWAYSOCK "$SWAYSOCK"; done'
+exec_always dbus-update-activation-environment --systemd SWAYSOCK
+exec_always ln -sfn "$SWAYSOCK" "$XDG_RUNTIME_DIR/sway-current.sock"

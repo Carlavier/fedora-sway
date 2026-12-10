@@ -21,6 +21,8 @@ if command -v thebleep >/dev/null 2>&1; then
 fi
 
 cbg() {
+    sudo -v
+
     local base="$HOME/.wallpaper"
     local name="$1"
 
@@ -49,6 +51,7 @@ cbg() {
     if ! compgen -G "$base/using/blurred.*" > /dev/null; then
         magick "$base"/using/primary.* -blur 0x15 -brightness-contrast -20x0 "$base"/using/blurred.png
     fi
+    sudo cp "$base"/using/blurred.* /usr/share/sddm/themes/dark-flat/background.png
 
     swaymsg reload >/dev/null 2>&1
     swaymsg '[app_id="imv" title="filler[.]"] kill' >/dev/null 2>&1
@@ -90,4 +93,5 @@ screenoff() {
     swaymsg -s "$sock" 'output * power off'
 }
 
+export SWAYSOCK="$XDG_RUNTIME_DIR/sway-current.sock"
 stty -ixon
