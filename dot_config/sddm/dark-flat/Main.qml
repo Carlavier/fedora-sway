@@ -95,14 +95,34 @@ Rectangle {
     }
 
     Background {
+        id: background
         anchors.fill: parent
-        source: Qt.resolvedUrl(config.background)
         fillMode: Image.PreserveAspectCrop
-        onStatusChanged: {
-            var defaultBackground = Qt.resolvedUrl(config.defaultBackground)
-            if (status == Image.Error && source != defaultBackground) {
-                source = defaultBackground
+
+        property int candidateIndex: 0
+        property var backgroundCandidates: [
+            "background.png",
+            "background.jpg",
+            "background.jpeg"
+        ]
+
+        function tryNextBackground() {
+            while (candidateIndex < backgroundCandidates.length) {
+                var candidate = Qt.resolvedUrl(backgroundCandidates[candidateIndex])
+                ++candidateIndex
+                if (candidate !== source) {
+                    source = candidate
+                    return
+                }
             }
+            source = ""
+        }
+
+        Component.onCompleted: tryNextBackground()
+
+        onStatusChanged: {
+            if (status === Image.Error)
+                tryNextBackground()
         }
     }
 
@@ -249,13 +269,25 @@ Rectangle {
                         textColor: container.textColor
                         borderWidth: 2
                         arrowColor: container.bgColor
-                        arrowIcon: Qt.resolvedUrl("angle-down-light.png")
+                        arrowIcon: ""
                         font.family: container.monoFont
                         font.pixelSize: 14
                         activeFocusOnTab: true
 
                         model: sessionModel
                         index: sessionModel.lastIndex
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 20 + 2 * session.borderWidth
+                            text: "\u25BE"
+                            color: container.textColor
+                            font.family: container.monoFont
+                            font.pixelSize: 14
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
                 }
 
@@ -286,10 +318,22 @@ Rectangle {
                         textColor: container.textColor
                         borderWidth: 2
                         arrowColor: container.bgColor
-                        arrowIcon: Qt.resolvedUrl("angle-down-light.png")
+                        arrowIcon: ""
                         font.family: container.monoFont
                         font.pixelSize: 14
                         activeFocusOnTab: true
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 20 + 2 * layoutBox.borderWidth
+                            text: "\u25BE"
+                            color: container.textColor
+                            font.family: container.monoFont
+                            font.pixelSize: 14
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
 
                         rowDelegate: Rectangle {
                             color: "transparent"
