@@ -17,6 +17,7 @@ fi
 eval "$(zoxide init bash --cmd cd)"
 
 if command -v thebleep >/dev/null 2>&1; then
+    unset HISTCONTROL
     eval "$(thebleep --alias-loader fuck)"
 fi
 
