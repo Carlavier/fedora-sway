@@ -113,6 +113,6 @@ bindsym --no-repeat $mod+Shift+Print exec sh -c 'pkill -INT wf-recorder 2>/dev/n
 
 bindsym $mod+p exec bash ~/.config/sway/scripts/toggle-monitors.sh
 
-bindsym Ctrl+Shift+z exec fcitx5-remote -t
+bindsym Alt+z exec fcitx5-remote -t
 
 bindsym Shift+XF86AudioPlay exec sh -c 'if playerctl --all-players status 2>/dev/null | grep -q Playing; then playerctl --all-players pause; else playerctl play-pause; fi'
