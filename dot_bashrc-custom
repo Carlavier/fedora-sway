@@ -98,7 +98,7 @@ screencheck() {
 }
 
 screenoff() {
-    swaymsg -s "$sock" 'output * power off'
+    swaymsg -s "/run/user/$(id -u)/sway-current.sock" 'output * power off'
 }
 
 export SWAYSOCK="/run/user/$(id -u)/sway-current.sock"
