@@ -20,8 +20,9 @@ workspace S output {{ .secondaryMonitor }} {{ .primaryMonitor }}
 
 output * dpms on
 
-output {{ .primaryMonitor }} bg ~/.wallpaper/using/primary.* fill
-output {{ .secondaryMonitor }} bg ~/.wallpaper/using/secondary.* fill
+exec_always swaymsg output {{ .primaryMonitor }} bg "$(find -L ~/.wallpaper/using -maxdepth 1 -name 'primary*.png' | shuf -n 1)" fill
+exec_always swaymsg output {{ .secondaryMonitor }} bg "$(find -L ~/.wallpaper/using -maxdepth 1 -name 'secondary*.png' | shuf -n 1)" fill
+exec_always ln -sfn "$(find -L ~/.wallpaper/using -maxdepth 1 -type f -name 'blurred*.png' | shuf -n 1)" ~/.wallpaper/lockscreen.png
 
 exec python3 ~/.config/sway/portrait_manager.py
 exec sh -c 'marker="$XDG_RUNTIME_DIR/sway-initialized"; if [ ! -e "$marker" ]; then swaymsg "output {{ .secondaryMonitor }} disable; output {{ .primaryMonitor }} pos 0 0"; touch "$marker"; fi'

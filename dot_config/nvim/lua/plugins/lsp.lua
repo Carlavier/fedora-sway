@@ -1,3 +1,34 @@
+local function clangd_config(filetypes)
+  return {
+    extends = 'clangd',
+    filetypes = filetypes,
+    cmd = {
+      'clangd',
+      '--background-index',
+      '--clang-tidy',
+      '--header-insertion=iwyu',
+      '--completion-style=detailed',
+      '--function-arg-placeholders',
+      '--fallback-style=llvm',
+    },
+    init_options = {
+      usePlaceholders = true,
+      completeUnimported = true,
+      clangdFileStatus = true,
+    },
+    on_clear_imports = function(bufnr)
+      vim.keymap.set('n', '<leader>co', function()
+        vim.lsp.buf.code_action({
+          apply = true,
+          filter = function(action)
+            return action.title == 'Fix all include-cleaner findings'
+          end,
+        })
+      end, { buffer = bufnr, desc = 'Clear unused includes' })
+    end,
+  }
+end
+
 local servers = {
   lua_ls = {
     root_markers = { '.luarc.json', '.luarc.jsonc', '.git', 'init.lua' },
@@ -41,32 +72,9 @@ local servers = {
     },
   },
 
-  clangd = {
-    cmd = {
-      'clangd',
-      '--background-index',
-      '--clang-tidy',
-      '--header-insertion=iwyu',
-      '--completion-style=detailed',
-      '--function-arg-placeholders',
-      '--fallback-style=llvm',
-    },
-    init_options = {
-      usePlaceholders = true,
-      completeUnimported = true,
-      clangdFileStatus = true,
-    },
-    on_clear_imports = function(bufnr)
-      vim.keymap.set('n', '<leader>co', function()
-        vim.lsp.buf.code_action({
-          apply = true,
-          filter = function(action)
-            return action.title == 'Fix all include-cleaner findings'
-          end,
-        })
-      end, { buffer = bufnr, desc = 'Clear unused includes' })
-    end,
-  },
+  clangd_c = clangd_config({ 'c' }),
+
+  clangd_cpp = clangd_config({ 'cpp' }),
 
   basedpyright = {
     cmd = {
@@ -150,7 +158,14 @@ return {
             return
           end
 
-          local server_config = servers[client.name]
+          local server_name = client.name
+
+          if server_name == 'clangd_c' or server_name == 'clangd_cpp' then
+            server_name = 'clangd'
+          end
+
+          local server_config = servers[server_name]
+
           if server_config and server_config.on_clear_imports then
             server_config.on_clear_imports(event.buf)
           end
@@ -160,9 +175,21 @@ return {
       vim.env.PATH = vim.fn.stdpath('data') .. '/mason/bin:' .. vim.env.PATH
 
       local capabilities = require('blink.cmp').get_lsp_capabilities()
+
       for server_name, config in pairs(servers) do
-        config.capabilities = capabilities
-        vim.lsp.config(server_name, config)
+        local base = config.extends
+            and vim.lsp.config[config.extends]
+            or {}
+
+        local opts = vim.tbl_deep_extend('force', {}, base, config)
+
+        opts.extends = nil
+        opts.name = server_name
+        opts.capabilities = vim.tbl_deep_extend(
+          'force', {}, capabilities, opts.capabilities or {}
+        )
+
+        vim.lsp.config(server_name, opts)
         vim.lsp.enable(server_name)
       end
     end,

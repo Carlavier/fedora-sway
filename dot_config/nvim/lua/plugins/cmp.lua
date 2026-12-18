@@ -18,8 +18,8 @@ return {
         auto_show = true,
         draw = {
           columns = {
-            { 'label', 'label_description', gap = 1 },
-            { 'kind_icon', 'kind', gap = 1 },
+            { 'label',     'label_description', gap = 1 },
+            { 'kind_icon', 'kind',              gap = 1 },
           },
         },
       },
@@ -42,7 +42,7 @@ return {
       ['<C-p>'] = {},
       ['<Tab>'] = { 'select_and_accept', 'fallback' },
       -- ["<CR>"] = { "select_and_accept", "fallback" },
-      ['<Esc>'] = { 'hide', 'fallback' },
+      ['C-e'] = { 'hide', 'fallback' },
     },
 
     cmdline = {
